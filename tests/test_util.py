@@ -7,7 +7,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
-from util import extract_public_key, verify_artifact_signature
+from rekor_monitor.util import extract_public_key, verify_artifact_signature
 
 
 def signature_and_cert(entry: dict[str, Any]) -> tuple[bytes, bytes]:

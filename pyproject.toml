@@ -1,20 +1,45 @@
 [project]
-name = "python-rekor-monitor"
+name = "rekor-monitor-nb4180"
 version = "0.1.0"
-description = "Rekor transparency log verifier (CS-GY 9223 Software Supply Chain Security)"
+description = "Verify inclusion and consistency proofs from Sigstore's Rekor transparency log"
 authors = [
     {name = "Naman",email = "nb4180@nyu.edu"}
 ]
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<4.0"
+keywords = ["sigstore", "rekor", "transparency-log", "merkle", "supply-chain"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
 dependencies = [
     "requests (>=2.34.2,<3.0.0)",
     "cryptography (>=50.0.2,<51.0.0)"
 ]
 
+[project.urls]
+Homepage = "https://github.com/Naman2701B/Software-Supply-Chain"
+Repository = "https://github.com/Naman2701B/Software-Supply-Chain"
+Issues = "https://github.com/Naman2701B/Software-Supply-Chain/issues"
+
+[project.scripts]
+rekor-monitor = "rekor_monitor.main:main"
+
 [tool.poetry]
-# This is a CLI script collection, not an installable package.
-package-mode = false
+# Only the src/rekor_monitor package goes into the wheel; tests/ and scripts/
+# stay in the repo but are not shipped.
+packages = [{include = "rekor_monitor", from = "src"}]
 
 [tool.ruff]
 line-length = 88
@@ -26,18 +51,18 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.10"
 strict = true
+mypy_path = "src"
 
 [tool.bandit]
 exclude_dirs = [".venv", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src"]
 addopts = "--cov --cov-report=term-missing"
 
 [tool.coverage.run]
-source = ["."]
-omit = ["tests/*"]
+source = ["src", "scripts"]
 
 [tool.coverage.report]
 fail_under = 75
@@ -55,5 +80,6 @@ dev = [
     "bandit (>=1.9.4,<2.0.0)",
     "types-requests (>=2.33.0.20261006,<3.0.0.0)",
     "pytest (>=9.1.1,<10.0.0)",
-    "pytest-cov (>=7.1.0,<8.0.0)"
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "cyclonedx-bom (>=9.0.0,<10.0.0)"
 ]

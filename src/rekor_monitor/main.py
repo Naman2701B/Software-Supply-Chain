@@ -6,13 +6,13 @@ from typing import Any
 
 import requests
 
-from merkle_proof import (
+from rekor_monitor.merkle_proof import (
     DefaultHasher,
     compute_leaf_hash,
     verify_consistency,
     verify_inclusion,
 )
-from util import extract_public_key, verify_artifact_signature
+from rekor_monitor.util import extract_public_key, verify_artifact_signature
 
 # Public Rekor instance used by cosign / sigstore.
 REKOR_API_BASE = "https://rekor.sigstore.dev/api/v1"

@@ -6,8 +6,8 @@ from unittest import mock
 
 import pytest
 
-import main
-from merkle_proof import compute_leaf_hash
+from rekor_monitor import main
+from rekor_monitor.merkle_proof import compute_leaf_hash
 
 
 def test_get_log_entry_returns_entry(
@@ -17,7 +17,7 @@ def test_get_log_entry_returns_entry(
     make_response: Callable[[Any], mock.Mock],
 ) -> None:
     get = mock.Mock(return_value=make_response(rekor_response))
-    monkeypatch.setattr("main.requests.get", get)
+    monkeypatch.setattr("rekor_monitor.main.requests.get", get)
 
     assert main.get_log_entry(3093171635) == rekor_entry
     assert get.call_args.kwargs["params"] == {"logIndex": 3093171635}
@@ -35,7 +35,8 @@ def test_get_verification_proof_fields(
     make_response: Callable[[Any], mock.Mock],
 ) -> None:
     monkeypatch.setattr(
-        "main.requests.get", mock.Mock(return_value=make_response(rekor_response))
+        "rekor_monitor.main.requests.get",
+        mock.Mock(return_value=make_response(rekor_response)),
     )
     proof = main.get_verification_proof(3093171635, debug=True)
 
@@ -54,7 +55,8 @@ def test_inclusion_verifies_signed_artifact(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.setattr(
-        "main.requests.get", mock.Mock(return_value=make_response(rekor_response))
+        "rekor_monitor.main.requests.get",
+        mock.Mock(return_value=make_response(rekor_response)),
     )
     main.inclusion(3093171635, str(artifact_path))
 
@@ -76,7 +78,7 @@ def test_checkpoint_debug_saves_checkpoint_json(
 ) -> None:
     latest = consistency_data["latest"]
     monkeypatch.setattr(
-        "main.requests.get", mock.Mock(return_value=make_response(latest))
+        "rekor_monitor.main.requests.get", mock.Mock(return_value=make_response(latest))
     )
     monkeypatch.chdir(tmp_path)
 
@@ -96,7 +98,7 @@ def test_consistency_verifies_recorded_checkpoints(
             return make_response(consistency_data["proof"])
         return make_response(consistency_data["latest"])
 
-    monkeypatch.setattr("main.requests.get", fake_get)
+    monkeypatch.setattr("rekor_monitor.main.requests.get", fake_get)
     main.consistency(dict(consistency_data["previous"]))
 
     assert "Consistency verification successful." in capsys.readouterr().out
@@ -115,7 +117,7 @@ def test_main_checkpoint_flag_prints_json(
 ) -> None:
     latest = consistency_data["latest"]
     monkeypatch.setattr(
-        "main.requests.get", mock.Mock(return_value=make_response(latest))
+        "rekor_monitor.main.requests.get", mock.Mock(return_value=make_response(latest))
     )
     monkeypatch.setattr("sys.argv", ["main.py", "-c"])
     main.main()

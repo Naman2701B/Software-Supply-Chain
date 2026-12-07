@@ -34,9 +34,9 @@ pre-commit install
 
 - Format with `ruff format .` (PEP 8, 88-character lines, double quotes).
 - Lint with `ruff check .`; it must report 0 errors.
-- Type hints are required: `mypy main.py merkle_proof.py util.py` runs in strict
+- Type hints are required: `mypy src tests scripts` runs in strict
   mode and must pass.
-- `bandit -r .` must report no issues.
+- `bandit -c pyproject.toml -r src scripts` must report no issues.
 - Keep functions small and focused, and prefer raising a clear `ValueError` over
   letting an unexpected `KeyError` or `StopIteration` escape.
 
