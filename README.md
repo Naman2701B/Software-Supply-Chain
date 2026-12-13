@@ -97,7 +97,7 @@ fails if coverage drops below 75%.
   pushes to `main` and weekly, and publishes the score for the badge.
 
 To release: bump `version` in `pyproject.toml`, merge to `main`, then push a matching
-tag, e.g. `git tag v0.1.1 && git push origin v0.1.1`.
+tag, e.g. `git tag v0.1.2 && git push origin v0.1.2`.
 
 Verify a release's SBOM attestation with the GitHub CLI:
 

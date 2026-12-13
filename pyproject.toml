@@ -1,6 +1,6 @@
 [project]
 name = "rekor-monitor-nb4180"
-version = "0.1.1"
+version = "0.1.2"
 description = "Verify inclusion and consistency proofs from Sigstore's Rekor transparency log"
 authors = [
     {name = "Naman",email = "nb4180@nyu.edu"}
