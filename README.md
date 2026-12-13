@@ -1,5 +1,9 @@
 # Python Rekor Monitor
 
+[![CI](https://github.com/Naman2701B/Software-Supply-Chain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Naman2701B/Software-Supply-Chain/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Naman2701B/Software-Supply-Chain/badge)](https://scorecard.dev/viewer/?uri=github.com/Naman2701B/Software-Supply-Chain)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18122/badge)](https://www.bestpractices.dev/projects/18122)
+
 A command-line tool that verifies entries in [Sigstore's Rekor](https://docs.sigstore.dev/logging/overview/)
 transparency log. It can:
 
@@ -75,10 +79,31 @@ then:
 | Security scan (SAST) | `poetry run bandit -c pyproject.toml -r src scripts` |
 | Tests + coverage | `poetry run pytest` |
 | Build wheel + sdist | `poetry build` (output in `dist/`) |
-| SBOM | `poetry run cyclonedx-py poetry --without dev -o sbom.cdx.json` |
+| SBOM | see `.github/workflows/cd.yml` (generated from a venv with only the wheel installed) |
 
 Tests run offline against Rekor responses recorded in `tests/data/`, and the run
 fails if coverage drops below 75%.
+
+### CI/CD
+
+- **CI** (`.github/workflows/ci.yml`) runs on every pull request to `main` and every
+  push to `main`: ruff format check, ruff lint, mypy, bandit, TruffleHog secret
+  scanning, and pytest with coverage. Any failing step fails the run.
+- **CD** (`.github/workflows/cd.yml`) runs when a `v*` tag is pushed. It checks the
+  tag matches the version in `pyproject.toml`, builds the wheel and sdist with
+  Poetry, generates a CycloneDX SBOM, attests the SBOM and build provenance with
+  GitHub attestations (Sigstore), and publishes a GitHub release with all of it.
+- **Scorecard** (`.github/workflows/scorecard.yml`) runs the OpenSSF Scorecard on
+  pushes to `main` and weekly, and publishes the score for the badge.
+
+To release: bump `version` in `pyproject.toml`, merge to `main`, then push a matching
+tag, e.g. `git tag v0.1.1 && git push origin v0.1.1`.
+
+Verify a release's SBOM attestation with the GitHub CLI:
+
+```bash
+gh attestation verify rekor_monitor_nb4180-<version>-py3-none-any.whl --repo Naman2701B/Software-Supply-Chain --predicate-type https://cyclonedx.org/bom
+```
 
 ### Pre-commit secret scanning
 
